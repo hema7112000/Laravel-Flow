@@ -1,2 +1,15 @@
+modules = ["php-8.4"]
 [agent]
 expertMode = true
+
+[userenv]
+
+[userenv.shared]
+APP_NAME = "CareOff"
+APP_ENV = "local"
+APP_DEBUG = "true"
+APP_URL = "http://0.0.0.0:5000"
+DB_CONNECTION = "pgsql"
+SESSION_DRIVER = "file"
+CACHE_STORE = "file"
+QUEUE_CONNECTION = "sync"
