@@ -39,25 +39,53 @@ Route::middleware('auth')->group(function () {
         Route::get('/ticket-queue', [DashboardController::class, 'ticketQueue'])->name('ticket-queue');
         Route::post('/toggle-context', [DashboardController::class, 'toggleContextMode'])->name('toggle-context');
         
-        Route::resource('customers', CustomerController::class);
-        Route::resource('professionals', ProfessionalController::class);
-        Route::post('professionals/{professional}/approve-kyc', [ProfessionalController::class, 'approveKyc'])->name('professionals.approve-kyc');
-        Route::post('professionals/{professional}/reject-kyc', [ProfessionalController::class, 'rejectKyc'])->name('professionals.reject-kyc');
+        Route::middleware(['permission:view customers'])->group(function () {
+            Route::resource('customers', CustomerController::class);
+        });
         
-        Route::resource('bookings', BookingController::class);
-        Route::resource('service-categories', ServiceCategoryController::class);
+        Route::middleware(['permission:view professionals'])->group(function () {
+            Route::resource('professionals', ProfessionalController::class);
+            Route::post('professionals/{professional}/approve-kyc', [ProfessionalController::class, 'approveKyc'])
+                ->middleware('permission:approve kyc')->name('professionals.approve-kyc');
+            Route::post('professionals/{professional}/reject-kyc', [ProfessionalController::class, 'rejectKyc'])
+                ->middleware('permission:reject kyc')->name('professionals.reject-kyc');
+        });
         
-        Route::resource('payments', PaymentController::class)->only(['index', 'show']);
-        Route::resource('payouts', PayoutController::class)->only(['index', 'show']);
-        Route::resource('refunds', RefundController::class);
-        Route::post('refunds/{refund}/approve', [RefundController::class, 'approve'])->name('refunds.approve');
-        Route::post('refunds/{refund}/reject', [RefundController::class, 'reject'])->name('refunds.reject');
+        Route::middleware(['permission:view bookings'])->group(function () {
+            Route::resource('bookings', BookingController::class);
+        });
         
-        Route::resource('tickets', TicketController::class);
-        Route::post('tickets/{ticket}/assign', [TicketController::class, 'assign'])->name('tickets.assign');
-        Route::post('tickets/{ticket}/respond', [TicketController::class, 'respond'])->name('tickets.respond');
+        Route::middleware(['role:super-admin|admin'])->group(function () {
+            Route::resource('service-categories', ServiceCategoryController::class);
+        });
         
-        Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
-        Route::get('audit-logs/{auditLog}', [AuditLogController::class, 'show'])->name('audit-logs.show');
+        Route::middleware(['permission:view payments'])->group(function () {
+            Route::resource('payments', PaymentController::class)->only(['index', 'show']);
+        });
+        
+        Route::middleware(['permission:view payouts'])->group(function () {
+            Route::resource('payouts', PayoutController::class)->only(['index', 'show']);
+        });
+        
+        Route::middleware(['permission:process refunds'])->group(function () {
+            Route::resource('refunds', RefundController::class);
+            Route::post('refunds/{refund}/approve', [RefundController::class, 'approve'])
+                ->middleware('permission:approve refunds')->name('refunds.approve');
+            Route::post('refunds/{refund}/reject', [RefundController::class, 'reject'])
+                ->middleware('permission:approve refunds')->name('refunds.reject');
+        });
+        
+        Route::middleware(['permission:view tickets'])->group(function () {
+            Route::resource('tickets', TicketController::class);
+            Route::post('tickets/{ticket}/assign', [TicketController::class, 'assign'])
+                ->middleware('permission:manage tickets')->name('tickets.assign');
+            Route::post('tickets/{ticket}/respond', [TicketController::class, 'respond'])
+                ->middleware('permission:manage tickets')->name('tickets.respond');
+        });
+        
+        Route::middleware(['permission:view audit logs'])->group(function () {
+            Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+            Route::get('audit-logs/{auditLog}', [AuditLogController::class, 'show'])->name('audit-logs.show');
+        });
     });
 });

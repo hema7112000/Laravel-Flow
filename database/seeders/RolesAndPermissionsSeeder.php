@@ -90,7 +90,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $superAdminUser = User::create([
             'name' => 'Super Admin',
             'email' => 'superadmin@careoff.com',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('password'),
             'email_verified_at' => now(),
         ]);
         $superAdminUser->assignRole('super-admin');
@@ -98,7 +98,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $adminUser = User::create([
             'name' => 'Admin User',
             'email' => 'admin@careoff.com',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('password'),
             'email_verified_at' => now(),
         ]);
         $adminUser->assignRole('admin');
@@ -106,7 +106,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $teamLeadUser = User::create([
             'name' => 'Team Lead',
             'email' => 'teamlead@careoff.com',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('password'),
             'email_verified_at' => now(),
         ]);
         $teamLeadUser->assignRole('team-lead');
@@ -114,7 +114,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $supportUser = User::create([
             'name' => 'Support Executive',
             'email' => 'support@careoff.com',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make('password'),
             'email_verified_at' => now(),
         ]);
         $supportUser->assignRole('support-exec');
