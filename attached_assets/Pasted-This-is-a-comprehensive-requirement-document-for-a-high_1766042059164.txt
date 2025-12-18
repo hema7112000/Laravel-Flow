@@ -1,0 +1,76 @@
+This is a comprehensive requirement document for a high-stakes service marketplace (CareDial/CareOff). To translate this into a functional Laravel application using modern best practices, we need to structure the prompt to guide an LLM or a developer to use Laravel Filament or Inertia.js, as these are the industry standards for complex Admin Panels.
+
+Here is the analysis followed by the comprehensive "Final Prompt."
+
+Analysis & Structural Recommendations
+Multi-Tenancy/Role Logic: Using Spatie Laravel-Permission is essential to handle the 4-level hierarchy with specific "guards" (web vs. admin).
+
+The Switcher: The "Care Seeker vs. Care Provider" toggle in the navbar should act as a Global Context Filter, updating the dashboard widgets and sidebar visibility dynamically without logging the user out.
+
+State Management: For the real-time "Ringing" and "Live Map" features, the prompt includes instructions for Laravel Echo/Pusher.
+
+The Final Developer Prompt
+Role: Senior Full-Stack Laravel Developer Stack: Laravel 11, Tailwind CSS, Filament v3 (or Livewire/Inertia), MySQL, HostBuilder pattern.
+
+Task: Build the "CareOff Admin Panel" based on the following specifications:
+
+1. Authentication & Role Gateway (Login Screen)
+Login Page: A centralized secure login. Upon authentication, implement a Role Guard that redirects users based on their hierarchy:
+
+Super Admin: Redirects to /admin/system-overview.
+
+Admin/Ops: Redirects to /admin/ops-dashboard.
+
+Team Lead: Redirects to /admin/team-management.
+
+Support Exec: Redirects to /admin/ticket-queue.
+
+Security: Implement Two-Factor Authentication (2FA) for Super Admin and Admin roles.
+
+2. Layout & Navigation (The Shell)
+Sidebar: A collapsible sidebar containing:
+
+User Management: Customer Profiles, Professional Profiles (KYC/BGV status indicators).
+
+Operations: Booking Lifecycle, Interview Scheduling, Service Category Config.
+
+Financials: Payments, Payouts, Refund Approvals.
+
+Governance: Support Tickets, Audit Logs, Notification Templates.
+
+Navbar (Top Right): * A Context Toggle Switch: "Care Seeker View" vs. "Care Provider View."
+
+Logic: When toggled, the Dashboard widgets and Sidebar links must filter data relevant only to that user type.
+
+User Profile dropdown & Notification Bell.
+
+3. Dashboard & Analytics (Home Page)
+Filters: Top-row date range picker supporting Daily, Weekly, Monthly, Yearly, and Custom ranges.
+
+Stats Grid: Real-time widgets for:
+
+Total Active Bookings, KYC Pending count, SLA Breaches, and Revenue (Today vs. Yesterday).
+
+Charts:
+
+Revenue Line Chart: Showing growth trends.
+
+Booking Status Doughnut: (Completed vs. Cancelled vs. Active).
+
+Geospatial Heatmap: Cluster map of active service requests.
+
+Live Feed: A "Check-in/Out" ticker showing real-time professional movement.
+
+4. Core Module Logic
+KYC Workflow: A multi-step approval interface for Aadhaar OCR, Face Match (confidence score display), and Criminal Record status.
+
+Booking Timeline: A vertical stepper showing the lifecycle from "Ringing" to "Payout Triggered" with GPS log links.
+
+Financials: A "Refund Approval" queue with threshold logic (Admins can approve > ₹X, TLs < ₹X).
+
+5. Technical Implementation (HostBuilder/Laravel)
+Use Laravel HostBuilder or Service Providers to decouple business logic for Booking Workflows and Financial Payouts.
+
+Implement Spatie Laravel-Permission for the 4-level hierarchy.
+
+Ensure all actions (Bans, Refunds, Overrides) generate an entry in the audit_logs table including user_id, action, ip_address, and payload_changes.
